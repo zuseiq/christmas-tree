@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>شجرة الحروف</title>
-<meta name="claude:search" content="An animated 3D Christmas tree drawn entirely with text characters (ASCII art), with falling snow, a golden spiral ribbon, gifts and a flying sleigh. Names in Arabic calligraphy spiral down around the tree. Text under the tree types itself letter by letter. The viewer drags to rotate it and changes the text, colours, characters, snow and speed. Dark night scene, Arabic interface.">
+<meta name="claude:search" content="An animated 3D Christmas tree drawn entirely with text characters (ASCII art), with falling snow, a golden spiral ribbon, gifts and a flying sleigh. Names in Arabic calligraphy spiral down around the tree. Text under the tree types itself letter by letter. The viewer drags to rotate it. Dark night scene, Arabic interface.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#06171a;--panel:#0d262a;--ink:#eef6f1;--dim:#a9c3bf;--red:#e5383b}
@@ -26,32 +26,12 @@ button{cursor:pointer}#rec{background:var(--red);border-color:var(--red);color:#
 .clean main{display:block}.clean form{display:none}
 @media(max-width:800px){main{display:block}#stage{height:74svh}form{padding:20px 16px 32px}}
 .clean #stage{height:100svh}
-</style></head><body>
+</style></head><body class="clean">
 <main>
 <div id="stage"><canvas id="cv" role="img" aria-label="شجرة ثلاثية الأبعاد مرسومة بالحروف"></canvas></div>
-<form id="f">
-<h1>شجرة الحروف</h1>
-<p>اسحب الشجرة بإصبعك حتى تدورها.</p>
-<label for="txt">الكتابة جوه الشجرة<input id="txt" maxlength="14" value="CS" autocomplete="off"></label>
-<label for="names">الأسامي اللي تنزل، كل اسم بسطر<textarea id="names" rows="5" maxlength="300">علي سعدي
-منتظر احمد
-قاسم سعد
-حيدر الكرار
-كرار عباس</textarea></label>
-<div class="two">
-<label for="tree">لون الشجرة<select id="tree"><option value="green">أخضر</option><option value="ice">ثلجي</option><option value="pink">وردي</option><option value="blue">أزرق</option></select></label>
-<label for="rib">لون الشريط<input id="rib" type="color" value="#ffc94d"></label>
-</div>
-<label for="set">الحروف<select id="set"><option value="a">رموز ASCII</option><option value="b">صفر وواحد</option><option value="c">أرقام</option><option value="d">حروف عربية</option></select></label>
-<label for="snow">كمية الثلج<input id="snow" type="range" min="0" max="600" value="220"></label>
-<label for="spd">سرعة الدوران<input id="spd" type="range" min="0" max="200" value="60"></label>
-<label class="check" for="sl"><input id="sl" type="checkbox" checked>عربة سانتا</label>
-<div class="two"><button type="button" id="pause">إيقاف</button><button type="button" id="rec">وضع التصوير</button></div>
-<p>وضع التصوير يخفي الأزرار حتى تسجل الشاشة. دوس على الشجرة مرتين حتى ترجع.</p>
-</form>
 </main>
 <script>{
-const $=i=>document.getElementById(i),cv=$('cv'),g=cv.getContext('2d'),TAU=Math.PI*2;
+const CFG={"txt": "CS", "names": "علي سعدي\nمنتظر احمد\nقاسم سعد\nحيدر الكرار\nكرار عباس", "tree": "green", "rib": "#ffc94d", "set": "a", "snow": "220", "spd": "60"},$=i=>i in CFG?{value:CFG[i]}:i==='sl'?{checked:true}:document.getElementById(i),cv=$('cv'),g=cv.getContext('2d'),TAU=Math.PI*2;
 let seed=7;const R=()=>(seed=(seed*16807)%2147483647)/2147483647;
 const mk=()=>document.createElement('canvas'),cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,ease=x=>{x=cl(x);return x*x*(3-2*x)};
 const SETS={a:'.:-=+*#%@',b:'01',c:'1723456908',d:'اردوحسصمهش'};
@@ -140,16 +120,10 @@ function draw(){
 }
 let drag=null;
 function loop(now){requestAnimationFrame(loop);if(now-last<30||!W)return;const dt=Math.min(.1,(now-last)/1000);last=now;if(!paused){clock+=dt;if(!drag)yaw+=dt*$('spd').value/100}draw()}
-const lab=()=>$('pause').textContent=paused?'تشغيل':'إيقاف';lab();
-$('pause').onclick=()=>{paused=!paused;lab()};
-$('rec').onclick=()=>{document.body.classList.add('clean');scrollTo(0,0)};
-let tap=0;
-cv.onpointerdown=e=>{const n=Date.now();if(n-tap<350)document.body.classList.remove('clean');tap=n;drag=e.clientX;cv.setPointerCapture(e.pointerId)};
+cv.onpointerdown=e=>{drag=e.clientX;cv.setPointerCapture(e.pointerId)};
 cv.onpointermove=e=>{if(drag!==null){yaw+=(e.clientX-drag)*.01;drag=e.clientX}};
 cv.onpointerup=cv.onpointercancel=()=>drag=null;
-$('f').onsubmit=e=>e.preventDefault();$('txt').oninput=buildText;$('set').oninput=buildAtlas;
 document.fonts?.load('700 20px "Aref Ruqaa"','علي').catch(()=>{});
 const ro=new ResizeObserver(size);ro.observe($('stage'));size();requestAnimationFrame(loop);
 }</script>
-<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body></html>
