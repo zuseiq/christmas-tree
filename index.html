@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>شجرة الحروف</title>
+<meta name="claude:search" content="An animated 3D Christmas tree drawn entirely with text characters (ASCII art), with falling snow, a golden spiral ribbon, gifts and a flying sleigh. Names in Arabic calligraphy spiral down around the tree. Text under the tree types itself letter by letter. The viewer drags to rotate it and changes the text, colours, characters, snow and speed. Dark night scene, Arabic interface.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#06171a;--panel:#0d262a;--ink:#eef6f1;--dim:#a9c3bf;--red:#e5383b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif;overflow-x:clip}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 320px;min-height:100svh}
+#stage{position:relative;height:100svh}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+form{background:var(--panel);padding:24px;display:grid;gap:14px;align-content:start}
+h1{font-size:32px;line-height:1.2;margin:0}
+p{margin:0;color:var(--dim)}
+label{display:grid;gap:4px}
+textarea{resize:vertical}input,select,button,textarea{font:inherit;color:inherit;min-height:44px;width:100%;border-radius:8px;border:1px solid #3b5f61;background:#06171a;padding:6px 12px}
+input[type=range]{accent-color:var(--red);padding:0;border:0;background:none}
+input[type=color]{padding:4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.check{display:flex;align-items:center;gap:10px;min-height:44px}
+.check input{width:22px;min-height:22px;accent-color:var(--red)}
+button{cursor:pointer}#rec{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+.clean main{display:block}.clean form{display:none}
+@media(max-width:800px){main{display:block}#stage{height:74svh}form{padding:20px 16px 32px}}
+.clean #stage{height:100svh}
+</style></head><body>
+<main>
+<div id="stage"><canvas id="cv" role="img" aria-label="شجرة ثلاثية الأبعاد مرسومة بالحروف"></canvas></div>
+<form id="f">
+<h1>شجرة الحروف</h1>
+<p>اسحب الشجرة بإصبعك حتى تدورها.</p>
+<label for="txt">الكتابة جوه الشجرة<input id="txt" maxlength="14" value="CS" autocomplete="off"></label>
+<label for="names">الأسامي اللي تنزل، كل اسم بسطر<textarea id="names" rows="5" maxlength="300">علي سعدي
+منتظر احمد
+قاسم سعد
+حيدر الكرار
+كرار عباس</textarea></label>
+<div class="two">
+<label for="tree">لون الشجرة<select id="tree"><option value="green">أخضر</option><option value="ice">ثلجي</option><option value="pink">وردي</option><option value="blue">أزرق</option></select></label>
+<label for="rib">لون الشريط<input id="rib" type="color" value="#ffc94d"></label>
+</div>
+<label for="set">الحروف<select id="set"><option value="a">رموز ASCII</option><option value="b">صفر وواحد</option><option value="c">أرقام</option><option value="d">حروف عربية</option></select></label>
+<label for="snow">كمية الثلج<input id="snow" type="range" min="0" max="600" value="220"></label>
+<label for="spd">سرعة الدوران<input id="spd" type="range" min="0" max="200" value="60"></label>
+<label class="check" for="sl"><input id="sl" type="checkbox" checked>عربة سانتا</label>
+<div class="two"><button type="button" id="pause">إيقاف</button><button type="button" id="rec">وضع التصوير</button></div>
+<p>وضع التصوير يخفي الأزرار حتى تسجل الشاشة. دوس على الشجرة مرتين حتى ترجع.</p>
+</form>
+</main>
+<script>{
+const $=i=>document.getElementById(i),cv=$('cv'),g=cv.getContext('2d'),TAU=Math.PI*2;
+let seed=7;const R=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const mk=()=>document.createElement('canvas'),cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,ease=x=>{x=cl(x);return x*x*(3-2*x)};
+const SETS={a:'.:-=+*#%@',b:'01',c:'1723456908',d:'اردوحسصمهش'};
+const TREE={green:[40,165,85],ice:[185,220,235],pink:[235,105,160],blue:[60,120,235]};
+const ORN=[[235,50,60],[245,195,90],[235,240,245]];
+// ---------- scene, y: -1 floor .. 1 top ----------
+const env=y=>{const u=(1-y)/2,k=(u*6)%1;return .05+u*.72*(.8+.24*k)};
+const pts=[];for(let i=0;i<11000;i++){const u=Math.sqrt(R()),y=1-2*u*.93-.02,a=R()*TAU,d=.72+.28*Math.sqrt(R());pts.push([a,y,env(y)*d,d,R()])}
+const balls=[];for(let i=0;i<30;i++){const u=.14+.8*Math.sqrt((i+.5)/30),y=1-2*u*.92;balls.push([i*2.4,y,env(y)*.98,.04+.03*u,ORN[i%3]])}
+const gifts=[[.3,.95,.17,[200,35,45],[255,215,110]],[1.5,.98,.14,[235,240,240],[215,40,50]],[2.8,.92,.19,[35,140,80],[230,50,60]],[4,1,.15,[225,165,50],[190,30,45]],[5.2,.95,.17,[70,110,200],[240,240,240]]];
+const flakes=[...Array(600)].map(()=>[R()*2.8-1.4,R(),R()*2.8-1.4,.05+R()*.07,R()*TAU]);
+const sky=[...Array(150)].map(()=>[R(),R()*.75,R()*TAU]);
+const dust=[...Array(300)].map(()=>[R(),R()-.5,R(),R()-.5]);
+const SPR=['...w......................a.a.......a.a','..rr.......................aa........aa','.wrrg......................bbn.......bbr','r.rrggg..yyyyyyyyyyyyybbbbbb..yybbbbbb..','rrrrrrrrr............bbbbbb....bbbbbb...','.rrrrrrr.............b.b..b....b.b..b...','yyyyyyyyyy..........b...b.b...b...b.b...'];
+const SC={r:[230,45,55],w:[245,245,245],g:[60,170,90],y:[255,205,95],a:[210,170,120],b:[180,120,70],n:[60,40,35]};
+const helix=u=>{const y=.93-1.78*u,a=TAU*4.5*u,r=env(y)+.05;return[Math.cos(a)*r,y,Math.sin(a)*r]};
+// ---------- character grid ----------
+let W,H,D,cw,ch,cols,rows,zb,lum,img,ci,chars,atlas,mask,textCells=[],edges=[0],rtl=false,tl=0;
+const small=mk(),sx=small.getContext('2d');let mx;
+function buildAtlas(){chars=[...SETS[$('set').value]];atlas=mk();const w=Math.ceil(cw*D),h=Math.ceil(ch*D);atlas.width=w*chars.length;atlas.height=h;const a=atlas.getContext('2d');a.fillStyle='#fff';a.textAlign='center';a.textBaseline='middle';a.font=`bold ${h*1.08}px Menlo,Consolas,"DejaVu Sans Mono",monospace`;chars.forEach((c,i)=>{a.save();a.beginPath();a.rect(i*w,0,w,h);a.clip();a.fillText(c,i*w+w/2,h*.54,w*1.15);a.restore()})}
+function buildText(){textCells=[];edges=[0];const s=$('txt').value.trim();if(!s||!cols)return;const n=Math.max(9,Math.round(rows*.13)),c=mk();c.width=cols*2;c.height=n*2;const x=c.getContext('2d',{willReadFrequently:true});x.scale(2/cw,2/ch);x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.font=`900 ${n*ch*.92}px Arial,Tahoma,sans-serif`;x.fillText(s,W/2,n*ch*.53,W*.9);rtl=/[\u0600-\u06ff]/.test(s);const L=[...s],full=x.measureText(s).width,fit=Math.min(1,W*.9/full);tl=full*fit;edges=[0,...L.map((_,i)=>x.measureText(L.slice(0,i+1).join('')).width*fit)];const d=x.getImageData(0,0,cols*2,n*2).data;
+for(let j=0;j<n;j++)for(let i=0;i<cols;i++){let a=0;for(const[p,q]of[[0,0],[1,0],[0,1],[1,1]])a+=d[((j*2+q)*cols*2+i*2+p)*4+3];a/=1020;if(a>.3)textCells.push([i,rows-n-1+j,a])}}
+function size(){W=$('stage').clientWidth;H=$('stage').clientHeight;if(!W||!H)return;D=Math.min(2,devicePixelRatio||1);cw=Math.max(4,W/150);ch=cw*1.6;cols=Math.ceil(W/cw);rows=Math.ceil(H/ch);cv.width=W*D;cv.height=H*D;mask=mk();mask.width=cv.width;mask.height=cv.height;mx=mask.getContext('2d');small.width=cols;small.height=rows;img=sx.createImageData(cols,rows);zb=new Float32Array(cols*rows);lum=new Float32Array(cols*rows);buildAtlas();buildText()}
+const put=(c,r,z,col,l)=>{c|=0;r|=0;if(c<0||r<0||c>=cols||r>=rows)return;const i=r*cols+c;if(z>=zb[i])return;zb[i]=z;lum[i]=l;const k=i*4,b=.35+l*.85;img.data[k]=col[0]*b;img.data[k+1]=col[1]*b;img.data[k+2]=col[2]*b;img.data[k+3]=255};
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;let yaw=0,clock=0,last=0,paused=matchMedia('(prefers-reduced-motion:reduce)').matches,S,CY,ca,sa;if(paused)clock=9;
+const ct=Math.cos(.17),st=Math.sin(.17);
+const proj=(x,y,z,spin=1)=>{let X=x,Z=z;if(spin){X=x*ca-z*sa;Z=x*sa+z*ca}const Y=y*ct+Z*st,z2=Z*ct-y*st,p=4/(4+z2);return[W/2+X*S*p,CY-Y*S*p,z2,p,X,Z]};
+const dot=(P,col,l)=>put(P[0]/cw,P[1]/ch,P[2],col,l);
+function draw(){
+ zb.fill(1e9);lum.fill(0);img.data.fill(0);
+ S=Math.min(W/2.35,H/3.35);CY=H*.445;ca=Math.cos(yaw);sa=Math.sin(yaw);
+ const t=clock%18,T=clock,hex=$('rib').value,rib=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)),base=TREE[$('tree').value];
+ // night sky
+ for(const s of sky)put(s[0]*cols,s[1]*rows,90,[190,220,230],.12+.3*(.5+.5*Math.sin(T*2+s[2])));
+ for(let c=0;c<cols;c++){const x=c/cols*6,h=rows*(.13+.05*Math.sin(x+T*.3)+.03*Math.sin(x*2.3-T*.5));for(let r=0;r<rows*.1;r++){const a=(1-r/(rows*.1))*(.5+.5*Math.sin(x*3+T*.7));if(a>.12)put(c,h-r+4,95,[40,150,130],a*a*.3)}}
+ // floor
+ for(let i=0;i<1500;i++){const a=i*2.39996,r=Math.sqrt(i/1500)*1.3;dot(proj(Math.cos(a)*r,-1.02,Math.sin(a)*r,0),[110,150,160],.32*(1-r/1.45))}
+ // trunk
+ for(let i=0;i<500;i++){const a=i*2.4;dot(proj(Math.cos(a)*.09,-1+.2*i/500,Math.sin(a)*.09),[130,85,50],.4)}
+ // needles and small lights
+ for(const p of pts){const P=proj(Math.cos(p[0])*p[2],p[1],Math.sin(p[0])*p[2]);const side=-P[5]*.55-P[4]*.45,l=cl(.36+side*.55+(p[3]-.9)*1.6+p[4]*.16,.06,.85);
+  if(p[4]>.978&&p[3]>.9)dot([P[0],P[1],P[2]-.05],ORN[(p[4]*9999|0)%3],.35+.65*Math.abs(Math.sin(T*2.2+p[0]*9)));else dot(P,base,l)}
+ // ornaments
+ for(const b of balls){const P=proj(Math.cos(b[0])*b[2],b[1],Math.sin(b[0])*b[2]),q=b[3]*S*P[3];for(let y=-q;y<=q;y+=ch*.8)for(let x=-q;x<=q;x+=cw*.8){const m=1-(x*x+y*y)/(q*q);if(m<0)continue;const n=Math.sqrt(m);put((P[0]+x)/cw,(P[1]+y)/ch,P[2]-n*b[3]-.03,b[4],cl(.25+.5*n-.35*x/q-.35*y/q))}}
+ // gifts
+ for(const[a,r,h,col,bow]of gifts){const X=Math.cos(a)*r,Z=Math.sin(a)*r,N=15;for(let i=0;i<=N;i++)for(let j=0;j<=N;j++){const u=i/N*2-1,v=j/N*2-1,c=Math.abs(u)<.2,tp=c||Math.abs(v)<.2;
+  [[u,v,-1],[u,v,1],[-1,v,u],[1,v,u],[u,1,v]].forEach((q,k)=>dot(proj(X+q[0]*h,-1+h+q[1]*h,Z+q[2]*h),(k==4?tp:c)?bow:col,k==4?.85:k<2?.6:.42))}
+  for(let i=0;i<40;i++){const w=i/40*TAU;dot(proj(X+Math.sin(w)*h*.6,-1+2*h+Math.abs(Math.sin(w*2))*h*.5,Z),bow,.9)}}
+ // ribbon runs down, then rewinds into the star
+ const head=ease(t/6)*(1-ease((t-15)/2.6));
+ for(let i=0;i<1700;i++){const u=i/1700;if(u>head)break;const q=helix(u),near=cl(1-(head-u)*9);for(let k=0;k<2;k++)dot(proj(q[0],q[1]-k*.022,q[2]),rib,cl(.55+.25*Math.sin(u*90-T*5)+near*.5))}
+ if(head>.01)for(const d of dust){const age=(T*.45+d[0])%1,q=helix(cl(head-age*.16));dot(proj(q[0]*(1+age*.25)+d[1]*.16,q[1]-age*age*.6+d[2]*.06,q[2]*(1+age*.25)+d[3]*.16),rib,(1-age)*.8)}
+ // star
+ {const P=proj(0,1.07,0),q=.21*S*(1+.06*Math.sin(T*3)),sq=Math.cos(T*.9)*.14+.86;for(let y=-q;y<=q;y+=ch*.7)for(let x=-q;x<=q;x+=cw*.7){const X=x/sq,a=Math.atan2(X,-y),k=Math.abs(((a/TAU*5)%1+1.5)%1-.5)*2,lim=q*(.42+.58*(1-Math.min(1,k*1.25))),d=Math.hypot(X,y);if(d<lim)put((P[0]+x)/cw,(P[1]+y)/ch,P[2]-.3,[255,215,90],cl(1-d/q*.5))}}
+ // sleigh circles the tree and dives into the star
+ if($('sl').checked&&t>4&&t<15.6){const k=(t-4)/11.6,a=Math.PI*1.1+k*TAU*1.75,end=ease((k-.86)/.14),r=1.2*(1-end),y=-.15+k*.95+.05*Math.sin(T*3)+end*.27,P=proj(Math.cos(a)*r,y,Math.sin(a)*r,0),dir=-Math.sin(a)>0?1:-1,sc=S*.0155*P[3]*P[3]*(1-end*.85)*ease(k*12),w=Math.max(.3,Math.abs(Math.sin(a)));
+  if(sc>.2){const ww=40*sc*w,hh=7*sc*1.5;for(let yy=0;yy<hh;yy+=ch*.8)for(let xx=0;xx<ww;xx+=cw*.8){const s=SPR[yy/hh*7|0][xx/ww*40|0];if(SC[s])put((P[0]+dir*(xx-ww/2))/cw,(P[1]+yy-hh/2)/ch,P[2]-.05,SC[s],.85)}
+   for(const d of dust){const age=(T*.6+d[0])%1,b=a-age*.55;if(d[2]<.5)dot(proj(Math.cos(b)*r,y-.05-age*.12+d[1]*.12,Math.sin(b)*r,0),rib,(1-age)*.7)}}}
+ // snow
+ const n=+$('snow').value;for(let i=0;i<n;i++){const f=flakes[i],y=1.6-((f[1]+T*f[3])%1)*2.7;dot(proj(f[0]+.06*Math.sin(T+f[4]),y,f[2],0),[235,245,250],.3+.4*f[1])}
+ // text, in front of everything
+ const N=edges.length-1,cyc=N*.65+5,q=T%cyc,shown=still?N:Math.min(N,q<cyc-N*.2-.3?q/.45|0:Math.max(0,(cyc-.3-q)/.2|0)),edge=edges[shown],on=c=>{const d=(c+.5)*cw-W/2+tl/2;return rtl?d>=tl-edge:d<=edge+1},vis=textCells.filter(p=>on(p[0]));
+ for(const[c,r]of vis)for(let j=-1;j<2;j++)for(let i=-2;i<3;i++){const x=c+i,k=(r+j)*cols+x;if(x>=0&&x<cols&&r+j<rows){zb[k]=1e9;img.data[k*4+3]=0}}
+ if(N&&!still&&(T*2.2|0)%2){const n=Math.max(9,Math.round(rows*.13)),c0=(W/2+(rtl?tl/2-edge:edge-tl/2))/cw+(rtl?-4:1);for(let r=rows-n;r<rows-2;r++)for(let c=0;c<3;c++)put(c0+c,r,-9,[90,240,150],1)}
+ for(const[c,r,a]of vis)put(c,r,-9,[255,240,215],(.4+.6*a)*(.8+.2*Math.sin(c*.13-T*2.5)));
+ // glyphs coloured by cell, plus a soft glow
+ sx.putImageData(img,0,0);const aw=atlas.width/chars.length,ah=atlas.height,m=chars.length-1;
+ mx.globalCompositeOperation='source-over';mx.clearRect(0,0,mask.width,mask.height);
+ for(let r=0,i=0;r<rows;r++)for(let c=0;c<cols;c++,i++)if(zb[i]<1e8)mx.drawImage(atlas,Math.round(cl(lum[i])*m)*aw,0,aw,ah,c*cw*D,r*ch*D,cw*D,ch*D);
+ mx.globalCompositeOperation='source-in';mx.imageSmoothingEnabled=false;mx.drawImage(small,0,0,cols*cw*D,rows*ch*D);
+ const bg=g.createLinearGradient(0,0,0,cv.height);bg.addColorStop(0,'#041014');bg.addColorStop(.65,'#0a2a2e');bg.addColorStop(1,'#06171a');
+ g.globalCompositeOperation='source-over';g.globalAlpha=1;g.fillStyle=bg;g.fillRect(0,0,cv.width,cv.height);
+ g.globalCompositeOperation='lighter';g.globalAlpha=.3;g.imageSmoothingEnabled=true;g.drawImage(small,0,0,cols*cw*D,rows*ch*D);g.globalAlpha=1;g.drawImage(mask,0,0);
+ // names spiral down around the tree like ornaments, each with a trail of gold dust
+ const list=$('names').value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,12),base0=cl(W*.043,16,24);
+ g.save();g.scale(D,D);g.globalCompositeOperation='source-over';g.textAlign='center';g.textBaseline='middle';g.direction='rtl';g.lineJoin='round';
+ list.map((nm,i)=>{const k=(T/Math.max(14,list.length*2.8)+1-i/list.length)%1,y=1.35-k*2.3,a=i*2.4-k*TAU*1.1,r=Math.max(.5,env(cl(y,-1,1))+.12);return{nm,i,k,a,y,r,P:proj(Math.cos(a)*r,y,Math.sin(a)*r,0)}}).sort((p,q)=>q.P[2]-p.P[2]).forEach(o=>{
+  const{nm,i,k,a,y,r,P}=o,front=cl(.5-Math.sin(a)*.9),fade=cl(k*8)*cl((1-k)*8)*(.12+.88*front),fs=base0*(.8+.25*front);
+  g.fillStyle=hex;g.shadowBlur=0;
+  for(let j=1;j<16;j++){const b=a+j*.055,Q=proj(Math.cos(b)*r+Math.sin(j*7+i)*.03,y+j*.022+.05,Math.sin(b)*r,0);g.globalAlpha=fade*(1-j/16)*(.45+.55*Math.sin(T*6+j*2));if(g.globalAlpha<=0||j&&Math.sin(T*6+j*2)<-.8)continue;g.beginPath();g.arc(Q[0],Q[1],2.3*(1-j/22),0,TAU);g.fill()}
+  g.font=`700 ${fs}px "Aref Ruqaa","Geeza Pro","Segoe UI",Tahoma,serif`;
+  const w=g.measureText(nm).width/2+8,x=cl(P[0],w,W-w),v=P[1],gr=g.createLinearGradient(0,v-fs*.35,0,v+fs*.5);gr.addColorStop(0,'#fffdf3');gr.addColorStop(1,hex);
+  g.save();g.translate(x,v);g.scale(w*1.25/fs,1);const ha=g.createRadialGradient(0,0,0,0,0,fs*1.15);ha.addColorStop(0,'rgba(2,14,16,.88)');ha.addColorStop(.6,'rgba(2,14,16,.7)');ha.addColorStop(1,'rgba(2,14,16,0)');g.globalAlpha=fade;g.fillStyle=ha;g.fillRect(-fs*1.2,-fs*1.2,fs*2.4,fs*2.4);g.restore();
+  g.globalAlpha=fade;g.shadowColor='#021012';g.shadowBlur=7*D;g.strokeStyle='rgba(2,16,18,.7)';g.lineWidth=3;g.strokeText(nm,x,v);g.shadowBlur=0;g.fillStyle=gr;g.fillText(nm,x,v)});
+ g.restore();
+}
+let drag=null;
+function loop(now){requestAnimationFrame(loop);if(now-last<30||!W)return;const dt=Math.min(.1,(now-last)/1000);last=now;if(!paused){clock+=dt;if(!drag)yaw+=dt*$('spd').value/100}draw()}
+const lab=()=>$('pause').textContent=paused?'تشغيل':'إيقاف';lab();
+$('pause').onclick=()=>{paused=!paused;lab()};
+$('rec').onclick=()=>{document.body.classList.add('clean');scrollTo(0,0)};
+let tap=0;
+cv.onpointerdown=e=>{const n=Date.now();if(n-tap<350)document.body.classList.remove('clean');tap=n;drag=e.clientX;cv.setPointerCapture(e.pointerId)};
+cv.onpointermove=e=>{if(drag!==null){yaw+=(e.clientX-drag)*.01;drag=e.clientX}};
+cv.onpointerup=cv.onpointercancel=()=>drag=null;
+$('f').onsubmit=e=>e.preventDefault();$('txt').oninput=buildText;$('set').oninput=buildAtlas;
+document.fonts?.load('700 20px "Aref Ruqaa"','علي').catch(()=>{});
+const ro=new ResizeObserver(size);ro.observe($('stage'));size();requestAnimationFrame(loop);
+}</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body></html>
