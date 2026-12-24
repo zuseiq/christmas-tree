@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>شجرة الحروف</title>
-<meta name="claude:search" content="An animated 3D Christmas tree drawn entirely with text characters (ASCII art), with falling snow, a golden spiral ribbon, gifts and a flying sleigh. Names in Arabic calligraphy spiral down around the tree. Text under the tree types itself letter by letter. The viewer drags to rotate it. Dark night scene, Arabic interface.">
+<meta name="claude:search" content="An animated 3D Christmas tree drawn entirely with text characters (ASCII art), with falling snow, a coloured spiral ribbon, gifts and a flying sleigh. Names in Arabic calligraphy spiral down around the tree. Text under the tree types itself letter by letter. The viewer drags to rotate it. Dark night scene, Arabic interface.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#06171a;--panel:#0d262a;--ink:#eef6f1;--dim:#a9c3bf;--red:#e5383b}
@@ -31,7 +31,7 @@ button{cursor:pointer}#rec{background:var(--red);border-color:var(--red);color:#
 <div id="stage"><canvas id="cv" role="img" aria-label="شجرة ثلاثية الأبعاد مرسومة بالحروف"></canvas></div>
 </main>
 <script>{
-const CFG={"txt": "CS", "names": "علي سعدي\nمنتظر احمد\nقاسم سعد\nحيدر الكرار\nكرار عباس", "tree": "green", "rib": "#ffc94d", "set": "a", "snow": "220", "spd": "60"},$=i=>i in CFG?{value:CFG[i]}:i==='sl'?{checked:true}:document.getElementById(i),cv=$('cv'),g=cv.getContext('2d'),TAU=Math.PI*2;
+const CFG={"txt": "CS", "names": "علي سعدي\nمنتظر احمد\nقاسم سعد\nحيدر الكرار\nكرار عباس\nلمى عباس", "tree": "green", "rib": "#ff2b3a", "set": "a", "snow": "220", "spd": "60"},$=i=>i in CFG?{value:CFG[i]}:i==='sl'?{checked:true}:document.getElementById(i),cv=$('cv'),g=cv.getContext('2d'),TAU=Math.PI*2;
 let seed=7;const R=()=>(seed=(seed*16807)%2147483647)/2147483647;
 const mk=()=>document.createElement('canvas'),cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,ease=x=>{x=cl(x);return x*x*(3-2*x)};
 const SETS={a:'.:-=+*#%@',b:'01',c:'1723456908',d:'اردوحسصمهش'};
@@ -113,7 +113,7 @@ function draw(){
   g.fillStyle=hex;g.shadowBlur=0;
   for(let j=1;j<16;j++){const b=a+j*.055,Q=proj(Math.cos(b)*r+Math.sin(j*7+i)*.03,y+j*.022+.05,Math.sin(b)*r,0);g.globalAlpha=fade*(1-j/16)*(.45+.55*Math.sin(T*6+j*2));if(g.globalAlpha<=0||j&&Math.sin(T*6+j*2)<-.8)continue;g.beginPath();g.arc(Q[0],Q[1],2.3*(1-j/22),0,TAU);g.fill()}
   g.font=`700 ${fs}px "Aref Ruqaa","Geeza Pro","Segoe UI",Tahoma,serif`;
-  const w=g.measureText(nm).width/2+8,x=cl(P[0],w,W-w),v=P[1],gr=g.createLinearGradient(0,v-fs*.35,0,v+fs*.5);gr.addColorStop(0,'#fffdf3');gr.addColorStop(1,hex);
+  const w=g.measureText(nm).width/2+8,x=cl(P[0],w,W-w),v=P[1],gr=g.createLinearGradient(0,v-fs*.35,0,v+fs*.5);gr.addColorStop(0,'#ff8a8a');gr.addColorStop(1,hex);
   g.save();g.translate(x,v);g.scale(w*1.25/fs,1);const ha=g.createRadialGradient(0,0,0,0,0,fs*1.15);ha.addColorStop(0,'rgba(2,14,16,.88)');ha.addColorStop(.6,'rgba(2,14,16,.7)');ha.addColorStop(1,'rgba(2,14,16,0)');g.globalAlpha=fade;g.fillStyle=ha;g.fillRect(-fs*1.2,-fs*1.2,fs*2.4,fs*2.4);g.restore();
   g.globalAlpha=fade;g.shadowColor='#021012';g.shadowBlur=7*D;g.strokeStyle='rgba(2,16,18,.7)';g.lineWidth=3;g.strokeText(nm,x,v);g.shadowBlur=0;g.fillStyle=gr;g.fillText(nm,x,v)});
  g.restore();
